@@ -3,6 +3,8 @@
 
 **TrailScope Insights** is a Data Science project focused on exploring and understanding nature and adventure tourism through data.
 
+Is there an association between hiking infrastructure availability and tourism activity across EU regions?
+
 The project aims to uncover patterns, trends, and relationships related to outdoor tourism, natural destinations, and adventure travel using data analysis, statistical methods, and visualization techniques.
 
 By combining data from multiple independent sources, the project seeks to transform raw data into meaningful insights about the world of nature and adventure tourism.
