@@ -39,3 +39,9 @@ data/processed/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
+
+# Python virtual environments
+.venv/
+.venv*/
+venv/
+env/

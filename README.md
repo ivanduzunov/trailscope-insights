@@ -1,135 +1,248 @@
 # 🌲 TrailScope Insights
-### Discovering Nature Through Data
+### Discovering Nature Through Data.
+**Repository:** https://github.com/ivanduzunov/trailscope-insights
 
-**TrailScope Insights** is a Data Science project focused on exploring and understanding nature and adventure tourism through data.
+## 1. Project Overview
 
-Is there an association between hiking infrastructure availability and tourism activity across EU regions?
+TrailScope Insights is a data science project focused on exploring the relationship between hiking infrastructure and tourism activity across European regions.
 
-The project aims to uncover patterns, trends, and relationships related to outdoor tourism, natural destinations, and adventure travel using data analysis, statistical methods, and visualization techniques.
+The project combines geospatial data from OpenStreetMap (OSM) with tourism and population statistics from Eurostat to investigate how the availability of hiking infrastructure relates to regional tourism patterns.
 
-By combining data from multiple independent sources, the project seeks to transform raw data into meaningful insights about the world of nature and adventure tourism.
+The initial development phase focuses on Bulgaria as a proof of concept. The long-term objective is to extend the analysis to all 27 European Union member states.
 
----
+## 2. Research Question
 
-## 🎯 Project Objectives
+**Is there an association between hiking infrastructure availability and tourism activity across EU regions?**
 
-The main objectives of this project are:
+The project aims to explore the spatial distribution of hiking infrastructure, identify regional patterns, and investigate potential relationships between hiking trail availability and tourism intensity.
 
-- Explore trends and patterns in nature and adventure tourism.
-- Analyze the popularity and distribution of natural and outdoor destinations.
-- Investigate factors that may influence tourism demand and destination attractiveness.
-- Identify seasonal patterns and geographical differences.
-- Apply statistical methods to discover relationships between relevant variables.
-- Create meaningful visualizations to communicate findings.
-- Demonstrate a complete Data Science workflow, from data collection and preparation to analysis and interpretation.
+## 3. Research Objectives
 
-## 🔍 Research Questions
+- Analyze the geographical distribution of hiking infrastructure across European regions.
+- Measure hiking trail availability and density at regional level.
+- Explore tourism activity using tourist accommodation statistics.
+- Investigate the relationship between hiking infrastructure and tourism intensity.
+- Identify regional patterns and potential clusters based on infrastructure and tourism characteristics.
+- Examine seasonal variations in tourism activity.
 
-The project will explore questions such as:
+## 4. Research Hypotheses
 
-1. What are the most popular regions and destinations for nature and adventure tourism?
-2. How does tourism activity vary across seasons and geographical regions?
-3. What factors may influence the attractiveness of outdoor destinations?
-4. Are there observable relationships between natural characteristics, accessibility, and tourism activity?
-5. How do different destinations compare in terms of their tourism potential?
-6. What insights can data provide about the development of sustainable nature tourism?
+- **H1:** Regions with higher hiking trail density tend to have higher tourism intensity.
+- **H2:** Hiking infrastructure is unevenly distributed across EU regions.
+- **H3:** Tourism activity demonstrates seasonal variation.
+- **H4:** European regions can be grouped based on hiking infrastructure and tourism characteristics.
 
-*The final research questions will be refined based on data availability and the selected datasets.*
+## 5. Data Sources
 
-## 📊 Data Sources
+The project will combine data from the following sources:
 
-The project will use data from at least two independent sources.
+| Source | Dataset / Data | Purpose |
+|---|---|---|
+| OpenStreetMap | Hiking route relations | Hiking infrastructure |
+| Eurostat | `tour_occ_nin2` | Tourist nights by NUTS 2 region |
+| Eurostat | `tgs00096` | Regional population |
+| Eurostat GISCO | NUTS 2024 boundaries | Regional geospatial analysis |
 
-Potential data categories include:
+### OpenStreetMap
 
-- **Tourism Data:** Visitor statistics, accommodation, tourism demand, and travel trends.
-- **Geographical Data:** Locations, coordinates, elevation, and geographical characteristics.
-- **Environmental Data:** Weather conditions, climate indicators, and natural characteristics.
-- **Protected Areas Data:** National parks, nature reserves, and protected landscapes.
-- **Outdoor Activities Data:** Hiking trails, outdoor recreation, and adventure destinations.
+Hiking route data is extracted from historical Geofabrik OpenStreetMap snapshots.
 
-All data sources will be documented and properly credited.
+The current proof of concept uses the Bulgaria extract from **1 January 2025**.
 
-## 🧪 Methodology
+Relevant OSM tags include:
 
-The project will follow a structured Data Science workflow:
+- `type=route`
+- `route=hiking`
+- `network=iwn`
+- `network=nwn`
+- `network=rwn`
+- `network=lwn`
 
-1. **Problem Definition** – Define the research problem, objectives, and hypotheses.
-2. **Data Collection** – Identify and collect data from independent sources.
-3. **Data Understanding** – Inspect datasets, data types, distributions, and relationships.
-4. **Data Cleaning** – Handle missing values, duplicates, inconsistencies, and anomalies.
-5. **Data Integration** – Combine datasets using appropriate keys and validation techniques.
-6. **Exploratory Data Analysis (EDA)** – Investigate patterns, distributions, correlations, and trends.
-7. **Statistical Analysis** – Apply relevant statistical methods and hypothesis testing.
-8. **Data Visualization** – Communicate findings through clear and informative visualizations.
-9. **Conclusions** – Interpret results, discuss limitations, and identify opportunities for further research.
+Source: https://download.geofabrik.de/europe/bulgaria.html
 
-Additional analytical methods may be introduced depending on the research questions and data availability.
+### Eurostat
 
-## 🛠️ Technologies & Tools
+Eurostat tourism and population statistics will be integrated in subsequent development phases.
 
-The project will primarily use Python and its Data Science ecosystem.
+The main tourism reference year is 2024.
 
-| Technology | Purpose |
-|---|---|
-| Python | Main programming language |
-| Jupyter Notebook | Interactive analysis and documentation |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical computing |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-| SciPy | Statistical analysis |
-| Scikit-learn | Machine Learning, if applicable |
-| Git & GitHub | Version control and project management |
-
-Additional libraries may be introduced when needed.
-
-## 📁 Project Structure
+## 6. Project Structure
 
 ```text
 trailscope-insights/
-│
 ├── data/
 │   ├── raw/
+│   │   ├── osm/
+│   │   ├── eurostat/
+│   │   └── gisco/
+│   ├── interim/
+│   │   └── osm/
 │   └── processed/
-│
 ├── notebooks/
-│   └── 01_exploratory_data_analysis.ipynb
-│
 ├── src/
-│   ├── data_collection.py
-│   ├── data_cleaning.py
-│   └── visualization.py
-│
+│   └── data_collection/
+│       └── osm_extractor.py
+├── scripts/
+│   ├── download_osm.py
+│   └── run_osm_pipeline.py
 ├── reports/
 │   └── figures/
-│
 ├── docs/
-│
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-## 📈 Expected Outcomes
+Note: The directory structure represents the planned project organization. Some directories and data collection modules will be added as development progresses.
 
-The expected outcomes include:
+## 7. Technologies
 
-- A consolidated and validated dataset built from multiple independent sources.
-- A comprehensive exploratory data analysis.
-- Statistical findings supported by appropriate mathematical methods.
-- Informative visualizations highlighting important patterns and relationships.
-- Evidence-based conclusions about nature and adventure tourism.
-- A reproducible and well-documented Data Science project.
+The project currently uses:
 
-## ⚠️ Limitations
+- Python 3.12
+- Pandas
+- NumPy
+- PyOsmium
+- PyProj
+- Requests
+- GeoPandas
+- Shapely
+- Matplotlib
+- Seaborn
+- Jupyter Notebook
 
-The analysis will depend on the availability, quality, coverage, and consistency of the selected data sources.
+## 8. Installation and Setup
 
-Potential limitations, assumptions, and data biases will be documented throughout the research to ensure responsible interpretation of the results.
+### Prerequisites
 
-## 🎓 Academic Context
+- Python 3.12
+- Git
 
-This project is developed as a final examination project for the **SoftUni Data Science course**.
+### Clone the repository
 
-It aims to demonstrate practical knowledge and understanding of the Data Science process, including data acquisition, data preparation, exploratory analysis, statistical reasoning, visualization, and scientific
+```bash
+git clone https://github.com/ivanduzunov/trailscope-insights.git
+cd trailscope-insights
+```
+
+### Create a virtual environment
+
+```bash
+python3.12 -m venv .venv
+```
+
+### Activate the environment
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Verify installation
+
+```bash
+pip check
+```
+
+## 9. Running the OSM Pipeline
+
+The current pipeline extracts hiking route relations from OpenStreetMap for Bulgaria.
+
+Run:
+
+```bash
+python scripts/run_osm_pipeline.py
+```
+
+The pipeline consists of three main steps:
+
+1. **Download OSM source:** Downloads the historical Geofabrik PBF extract if it is not already available locally.
+2. **Extract hiking relations:** Filters the original extract to identify hiking route relations.
+3. **Process hiking routes:** Processes the filtered data and generates a CSV dataset containing extracted route information.
+
+Generated files:
+
+```text
+data/
+├── raw/
+│   └── osm/
+│       └── bulgaria-250101.osm.pbf
+├── interim/
+│   └── osm/
+│       └── bulgaria-hiking.osm.pbf
+└── processed/
+    └── bulgaria-hiking-routes.csv
+```
+
+The pipeline reuses existing files to avoid unnecessary downloads and processing.
+
+To force a complete re-download and reprocessing:
+
+```bash
+python scripts/run_osm_pipeline.py --force
+```
+
+The source PBF file is approximately 142 MB, so the first execution requires an internet connection and sufficient disk space.
+
+## 10. Current Results – Bulgaria
+
+The initial Bulgaria extraction was successfully completed using the OpenStreetMap snapshot from 1 January 2025.
+
+| Metric | Result |
+|---|---:|
+| Extracted hiking routes | 415 |
+| Total mapped route length | 5,093.87 km |
+| Complete routes | 406 |
+| OSM snapshot | 2025-01-01 |
+
+The resulting dataset is stored in:
+
+`data/processed/bulgaria-hiking-routes.csv`
+
+The reported total route length is the sum of the extracted route relation lengths. It should not be interpreted as the total length of unique physical hiking trails because different route relations may share the same OSM ways.
+
+## 11. Limitations
+
+Several limitations must be considered during the analysis:
+
+- OpenStreetMap is community-maintained, so geographical coverage and data completeness may vary between regions.
+- Different hiking route relations may share physical trail segments.
+- The current extraction focuses on direct way members of hiking route relations; nested relations may require additional processing.
+- The OSM snapshot date (1 January 2025) does not represent a complete measurement of infrastructure throughout 2024.
+- Tourist nights represent general tourism activity and are not a direct measurement of hiking or adventure tourism participation.
+- Statistical associations do not necessarily imply causal relationships.
+
+These limitations will be considered when designing the final analytical methodology.
+
+## 12. Future Work
+
+The next development phases include:
+
+1. Improve the OSM processing workflow to identify unique hiking trail segments.
+2. Extend OSM data collection from Bulgaria to all EU-27 countries.
+3. Integrate Eurostat regional tourism statistics.
+4. Integrate regional population data.
+5. Download and process NUTS 2 geographical boundaries from Eurostat GISCO.
+6. Assign hiking infrastructure to NUTS 2 regions using spatial operations.
+7. Perform exploratory data analysis (EDA).
+8. Create geographical and statistical visualizations.
+9. Conduct statistical hypothesis testing.
+10. Explore regional clustering and identify patterns.
+
+## 13. Data Attribution
+
+OpenStreetMap data is made available under the Open Database License (ODbL).
+
+© OpenStreetMap contributors.
+
+https://www.openstreetmap.org/copyright
+
+Eurostat data and GISCO geographical boundaries will be attributed according to their respective reuse and attribution requirements.
