@@ -10,6 +10,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from src.data_collection.osm_extractor import main as run_osm
 from src.data_collection.eurostat_extractor import main as run_eurostat
 from src.data_collection.gisco_extractor import main as run_gisco
+from src.data_collection.population_extractor import main as run_population
 
 
 def main(force: bool = False) -> None:
@@ -19,6 +20,7 @@ def main(force: bool = False) -> None:
         ("OpenStreetMap", run_osm),
         ("Eurostat", run_eurostat),
         ("GISCO", run_gisco),
+        ("Eurostat Population", run_population),
     ]
 
     print("\n===================================")

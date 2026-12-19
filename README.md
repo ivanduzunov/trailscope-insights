@@ -7,11 +7,11 @@
 
 TrailScope Insights is a data science project exploring the relationship between hiking infrastructure and tourism activity across European regions.
 
-The project combines geospatial data from OpenStreetMap (OSM), tourism statistics from Eurostat, and geographical boundaries from Eurostat GISCO.
+The project combines geospatial data from OpenStreetMap (OSM), tourism and population statistics from Eurostat, and geographical boundaries from Eurostat GISCO.
 
 The analysis focuses on the NUTS 2 regional level across the 27 European Union member states (EU-27).
 
-The initial development phase uses Bulgaria as a proof of concept for the OSM extraction workflow. The data collection pipelines have subsequently been extended to retrieve Eurostat tourism statistics and GISCO regional boundaries for all EU-27 countries.
+The initial development phase uses Bulgaria as a proof of concept for the OSM extraction workflow. The data collection pipelines have subsequently been extended to retrieve Eurostat tourism statistics, population statistics, and GISCO regional boundaries for all EU-27 countries.
 
 ## 2. Research Question
 
@@ -37,13 +37,13 @@ The project aims to explore the spatial distribution of hiking infrastructure, i
 
 ## 5. Data Sources
 
-The project combines data from the following sources:
+The project combines data from four sources:
 
 | Source | Dataset / Data | Purpose |
 |---|---|---|
 | OpenStreetMap | Hiking route relations | Hiking infrastructure |
 | Eurostat | `tour_occ_nin2m` | Tourist nights by NUTS 2 region |
-| Eurostat | `tgs00096` | Regional population (planned) |
+| Eurostat | `demo_r_d2jan` | Population by NUTS 2 region |
 | Eurostat GISCO | NUTS 2024 boundaries | Regional geospatial analysis |
 
 ### 5.1 OpenStreetMap
@@ -65,7 +65,7 @@ Source: https://download.geofabrik.de/europe/bulgaria.html
 
 The extraction workflow identifies hiking route relations, processes their member ways, and calculates geodesic route lengths.
 
-### 5.2 Eurostat
+### 5.2 Eurostat — Tourism Statistics
 
 Tourism activity is measured using the Eurostat dataset:
 
@@ -83,9 +83,27 @@ Both monthly observations and annual totals are retained.
 
 Official dataset: https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table
 
-Regional population statistics will be integrated in a subsequent development phase.
+### 5.3 Eurostat — Population Statistics
 
-### 5.3 GISCO
+Regional population data is retrieved from the Eurostat dataset:
+
+**Dataset:** `demo_r_d2jan` — Population on 1 January by age, sex and NUTS 2 region.
+
+The current extraction uses:
+
+- Reference year: 2024
+- Reference date: 1 January 2024
+- Geographic level: NUTS 2
+- Sex: Total (`T`)
+- Age: Total (`TOTAL`)
+- Unit: Number of persons (`NR`)
+- Geographic coverage: EU-27 NUTS 2024 regions
+
+GISCO NUTS 2024 boundaries are used as the reference for regional identifiers. This ensures that the processed population dataset contains the same 244 regional codes as the GISCO dataset.
+
+Official dataset: https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table
+
+### 5.4 GISCO
 
 Regional geographical boundaries are retrieved from Eurostat GISCO.
 
@@ -119,16 +137,19 @@ trailscope-insights/
 │       ├── __init__.py
 │       ├── osm_extractor.py
 │       ├── eurostat_extractor.py
+│       ├── population_extractor.py
 │       └── gisco_extractor.py
 ├── scripts/
 │   ├── download_osm.py
 │   ├── download_eurostat.py
+│   ├── download_population.py
 │   ├── download_gisco.py
 │   ├── run_pipeline.py
 │   └── inspect_zero_length_relations.py
 ├── tests/
 │   ├── test_osm.py
 │   ├── test_eurostat.py
+│   ├── test_population.py
 │   └── test_gisco.py
 ├── requirements.txt
 ├── .gitignore
@@ -216,11 +237,12 @@ osmium --version
 
 ## 9. Running the Data Collection Pipeline
 
-The project provides a unified pipeline that executes all three data collection workflows sequentially:
+The project provides a unified pipeline that executes all four data collection workflows sequentially:
 
 1. OpenStreetMap
-2. Eurostat
+2. Eurostat Tourism
 3. GISCO
+4. Eurostat Population
 
 ### 9.1 Run all pipelines
 
@@ -242,7 +264,7 @@ To download and process all data sources again:
 python scripts/run_pipeline.py --force
 ```
 
-**Note:** This option forces all three pipelines to run again. The historical Bulgaria OSM extract is approximately 142 MB.
+**Note:** This option forces all four pipelines to run again. The historical Bulgaria OSM extract is approximately 142 MB.
 
 ### 9.3 Run individual pipelines
 
@@ -252,6 +274,7 @@ Each data source can also be processed independently:
 python scripts/download_osm.py
 python scripts/download_eurostat.py
 python scripts/download_gisco.py
+python scripts/download_population.py
 ```
 
 To force an individual pipeline:
@@ -260,6 +283,7 @@ To force an individual pipeline:
 python scripts/download_osm.py --force
 python scripts/download_eurostat.py --force
 python scripts/download_gisco.py --force
+python scripts/download_population.py --force
 ```
 
 ## 10. Generated Datasets
@@ -282,7 +306,7 @@ data/
 
 The processed dataset contains hiking route metadata, member way counts, mapped and missing way counts, calculated route lengths, and completeness indicators.
 
-### 10.2 Eurostat
+### 10.2 Eurostat — Tourism
 
 ```text
 data/
@@ -296,7 +320,21 @@ data/
 
 The processed dataset retains monthly observations and annual totals for EU-27 NUTS 2 regions.
 
-### 10.3 GISCO
+### 10.3 Eurostat — Population
+
+```text
+data/
+├── raw/
+│   └── eurostat/
+│       └── population_2024.json
+└── processed/
+    └── eurostat/
+        └── population_2024.csv
+```
+
+The processed dataset contains one population observation for each of the 244 EU-27 NUTS 2024 regions.
+
+### 10.4 GISCO
 
 ```text
 data/
@@ -312,7 +350,7 @@ The processed GeoJSON contains EU-27 NUTS 2 geographical boundaries in EPSG:3035
 
 ## 11. Current Data Collection Results
 
-All three data collection pipelines have been executed successfully.
+All four data collection pipelines have been executed successfully.
 
 ### 11.1 OpenStreetMap — Bulgaria
 
@@ -351,13 +389,27 @@ The 3,172 observations consist of 244 annual totals and 2,928 monthly observatio
 | Missing geometries | 0 |
 | Invalid geometries | 1 |
 
-The processed boundaries contain 244 regions, matching the geographic coverage of the Eurostat tourism dataset.
+The processed boundaries contain 244 regions, matching the geographic coverage of the Eurostat tourism and population datasets.
 
 One invalid geometry has been identified and requires investigation before spatial analysis.
 
+### 11.4 Eurostat — Population Statistics
+
+| Metric | Result |
+|---|---:|
+| Reference year | 2024 |
+| Reference date | 1 January 2024 |
+| EU-27 NUTS 2024 regions | 244 |
+| Population observations | 244 |
+| Missing population values | 0 |
+| Duplicate observations | 0 |
+| Total population | 450,054,483 |
+
+The population dataset was validated against GISCO NUTS 2024 regional identifiers. All 244 regions have a corresponding population observation.
+
 ## 12. Running Tests
 
-The project includes dataset integrity tests for all three data sources.
+The project includes dataset integrity tests for all four data sources.
 
 To execute the test suite:
 
@@ -365,7 +417,7 @@ To execute the test suite:
 python -m pytest -v
 ```
 
-The current test suite contains 16 tests covering:
+The current test suite contains **24 tests** covering:
 
 - Dataset existence.
 - Expected columns.
@@ -376,8 +428,10 @@ The current test suite contains 16 tests covering:
 - Coordinate reference system.
 - Geometry types and validity-related checks.
 - OSM route counts and route lengths.
+- Population coverage against GISCO.
+- Population year and positive values.
 
-**Current status:** 16 tests passing.
+**Current status: 24 tests passing.**
 
 These tests validate the generated datasets. More comprehensive unit and integration tests for the extraction and processing functions are planned.
 
@@ -386,10 +440,12 @@ These tests validate the generated datasets. More comprehensive unit and integra
 Several limitations must be considered during the analysis:
 
 - OpenStreetMap is community-maintained, so geographical coverage and data completeness may vary between regions.
+- The current OSM extraction covers Bulgaria only. EU-27-wide hiking infrastructure analysis requires extending the extraction to all member states.
 - Different hiking route relations may share physical trail segments.
 - The current OSM extraction focuses on direct way members of hiking route relations; nested relations may require additional processing.
 - The OSM snapshot date (1 January 2025) does not represent a complete measurement of infrastructure throughout 2024.
 - Tourist nights represent general tourism activity and are not a direct measurement of hiking or adventure tourism participation.
+- Population figures refer to 1 January 2024 and represent a point-in-time measurement.
 - One invalid GISCO geometry requires investigation before spatial operations.
 - Statistical associations do not necessarily imply causal relationships.
 
@@ -400,10 +456,10 @@ These limitations will be considered when designing the final analytical methodo
 The next development phases include:
 
 1. Investigate and handle the invalid GISCO geometry.
-2. Integrate regional population statistics from Eurostat.
-3. Extend OSM data collection from Bulgaria to all EU-27 countries.
-4. Improve OSM processing to identify unique hiking trail segments.
-5. Assign hiking infrastructure to NUTS 2 regions using spatial operations.
+2. Extend OSM data collection from Bulgaria to all EU-27 countries.
+3. Improve OSM processing to identify unique hiking trail segments.
+4. Assign hiking infrastructure to NUTS 2 regions using spatial operations.
+5. Integrate GISCO, tourism, and population data into a unified regional dataset.
 6. Calculate regional hiking trail density and tourism intensity.
 7. Perform exploratory data analysis (EDA).
 8. Create geographical and statistical visualizations.
