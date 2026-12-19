@@ -1,8 +1,101 @@
-
-"""Extract hiking relations from an OSM PBF file."""
+"""Collect and process hiking route data from OpenStreetMap."""
 
 from pathlib import Path
 import subprocess
+
+import osmium
+import pandas as pd
+import requests
+from pyproj import Geod
+
+
+# Project paths
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+RAW_DIR = PROJECT_ROOT / "data" / "raw" / "osm"
+INTERIM_DIR = PROJECT_ROOT / "data" / "interim" / "osm"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+
+# OSM extract configuration
+BASE_URL = "https://download.geofabrik.de/europe"
+COUNTRY = "bulgaria"
+SNAPSHOT = "250101"
+
+RAW_FILE = RAW_DIR / f"{COUNTRY}-{SNAPSHOT}.osm.pbf"
+INTERIM_FILE = INTERIM_DIR / f"{COUNTRY}-hiking.osm.pbf"
+PROCESSED_FILE = PROCESSED_DIR / f"{COUNTRY}-hiking-routes.csv"
+
+GEOD = Geod(ellps="WGS84")
+
+
+def download_osm_extract(
+    country: str,
+    snapshot: str,
+    output_dir: Path,
+    force: bool = False,
+) -> Path:
+    """Download a historical Geofabrik PBF extract."""
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    filename = f"{country}-{snapshot}.osm.pbf"
+    file_path = output_dir / filename
+    temporary_path = file_path.with_suffix(
+        file_path.suffix + ".part"
+    )
+
+    url = f"{BASE_URL}/{filename}"
+
+    if file_path.exists() and not force:
+        print(f"File already exists: {file_path}")
+        return file_path
+
+    print(f"Downloading: {url}")
+
+    try:
+        with requests.get(
+            url,
+            stream=True,
+            timeout=(30, 120),
+        ) as response:
+            response.raise_for_status()
+
+            total_size = int(
+                response.headers.get("content-length", 0)
+            )
+            downloaded = 0
+
+            with temporary_path.open("wb") as file:
+                for chunk in response.iter_content(
+                    chunk_size=1024 * 1024
+                ):
+                    if not chunk:
+                        continue
+
+                    file.write(chunk)
+                    downloaded += len(chunk)
+
+                    if total_size:
+                        progress = downloaded / total_size * 100
+                        print(
+                            f"\rProgress: {progress:.1f}%",
+                            end="",
+                        )
+
+            if total_size and downloaded != total_size:
+                raise IOError(
+                    "Downloaded file size does not match "
+                    "the expected content length."
+                )
+
+        temporary_path.replace(file_path)
+        print("\nDownload completed.")
+
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
+
+    return file_path
 
 
 def extract_hiking_relations(
@@ -36,20 +129,6 @@ def extract_hiking_relations(
     print(f"Extraction completed: {output_file}")
 
     return output_file
-
-
-
-"""Extract hiking relations from an OSM PBF file."""
-
-from pathlib import Path
-import subprocess
-
-import osmium
-import pandas as pd
-from pyproj import Geod
-
-
-GEOD = Geod(ellps="WGS84")
 
 
 class HikingRouteHandler(osmium.SimpleHandler):
@@ -177,3 +256,53 @@ def process_hiking_routes(
 
     return routes
 
+
+def main(force: bool = False) -> pd.DataFrame:
+    """Run the complete OSM data collection pipeline."""
+
+    print("\n========== OSM PIPELINE ==========")
+
+    # Step 1: Download source data
+    raw_file = download_osm_extract(
+        country=COUNTRY,
+        snapshot=SNAPSHOT,
+        output_dir=RAW_DIR,
+        force=force,
+    )
+
+    # Step 2: Extract hiking relations
+    if force or not INTERIM_FILE.exists():
+        extract_hiking_relations(
+            input_file=raw_file,
+            output_file=INTERIM_FILE,
+        )
+    else:
+        print(f"Using existing extract: {INTERIM_FILE}")
+
+    # Step 3: Process hiking routes
+    if force or not PROCESSED_FILE.exists():
+        routes = process_hiking_routes(
+            input_file=INTERIM_FILE,
+            output_file=PROCESSED_FILE,
+        )
+    else:
+        print(f"Using existing dataset: {PROCESSED_FILE}")
+        routes = pd.read_csv(PROCESSED_FILE)
+
+    # Summary
+    print("\n========== OSM SUMMARY ==========")
+    print(f"Country: {COUNTRY}")
+    print(f"Snapshot: {SNAPSHOT}")
+    print(f"Total routes: {len(routes)}")
+    print(
+        "Total mapped route length: "
+        f"{routes['length_km'].sum():.2f} km"
+    )
+    print(
+        "Complete routes: "
+        f"{routes['length_complete'].sum()}"
+    )
+    print(f"Output: {PROCESSED_FILE}")
+    print("=================================")
+
+    return routes
