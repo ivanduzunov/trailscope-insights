@@ -5,6 +5,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import requests
+import shapely
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -90,8 +91,9 @@ def download_gisco_data(force: bool = False) -> Path:
     return RAW_FILE
 
 
+
 def process_gisco_data(input_file: Path) -> Path:
-    """Filter GISCO boundaries to EU-27 NUTS 2 regions."""
+    """Filter and validate GISCO EU-27 NUTS 2 boundaries."""
 
     print("\nProcessing GISCO boundaries...")
 
@@ -129,7 +131,58 @@ def process_gisco_data(input_file: Path) -> Path:
     if gdf.geometry.isna().any():
         raise ValueError("Missing geometries found.")
 
-    invalid_count = (~gdf.geometry.is_valid).sum()
+    if gdf.geometry.is_empty.any():
+        raise ValueError("Empty geometries found.")
+
+    # Identify invalid geometries.
+    invalid_mask = ~gdf.geometry.is_valid
+    invalid_count = int(invalid_mask.sum())
+
+    print(f"Invalid geometries before repair: {invalid_count}")
+
+    # Repair only invalid geometries.
+    if invalid_count:
+        print("Repairing invalid geometries...")
+
+        geometry_column = gdf.geometry.name
+
+        gdf.loc[invalid_mask, geometry_column] = (
+            gdf.loc[invalid_mask].geometry.make_valid()
+        )
+
+    # Validate geometries after repair.
+    remaining_invalid = ~gdf.geometry.is_valid
+
+    if remaining_invalid.any():
+        invalid_regions = gdf.loc[
+            remaining_invalid, "NUTS_ID"
+        ].tolist()
+
+        raise ValueError(
+            "Some geometries remain invalid after repair: "
+            f"{invalid_regions}"
+        )
+
+    if gdf.geometry.is_empty.any():
+        raise ValueError(
+            "Empty geometries found after repair."
+        )
+
+    # NUTS 2 boundaries must remain polygonal.
+    allowed_geometry_types = {"Polygon", "MultiPolygon"}
+
+    unexpected_types = (
+        set(gdf.geometry.geom_type.unique())
+        - allowed_geometry_types
+    )
+
+    if unexpected_types:
+        raise ValueError(
+            "Unexpected geometry types after repair: "
+            f"{sorted(unexpected_types)}"
+        )
+
+    repaired_count = invalid_count
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -139,11 +192,13 @@ def process_gisco_data(input_file: Path) -> Path:
     print("NUTS version: 2024")
     print(f"Regions: {len(gdf)}")
     print(f"CRS: {gdf.crs}")
-    print(f"Invalid geometries: {invalid_count}")
+    print(f"Repaired geometries: {repaired_count}")
+    print(f"Invalid geometries after repair: {remaining_invalid.sum()}")
     print(f"Output: {PROCESSED_FILE}")
     print("===================================")
 
     return PROCESSED_FILE
+
 
 
 def main(force: bool = False):

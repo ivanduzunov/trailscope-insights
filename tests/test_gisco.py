@@ -2,6 +2,7 @@
 """Tests for the processed GISCO regional boundaries."""
 
 from pathlib import Path
+from src.data_collection.gisco_extractor import PROCESSED_FILE
 
 import geopandas as gpd
 
@@ -50,3 +51,15 @@ def test_gisco_has_expected_geometry_types():
     gdf = gpd.read_file(DATA_FILE)
 
     assert set(gdf.geometry.geom_type) == {"MultiPolygon"}
+
+
+def test_gisco_has_only_valid_geometries():
+    gdf = gpd.read_file(PROCESSED_FILE)
+
+    assert gdf.geometry.is_valid.all()
+
+
+def test_gisco_has_no_empty_geometries():
+    gdf = gpd.read_file(PROCESSED_FILE)
+
+    assert not gdf.geometry.is_empty.any()
