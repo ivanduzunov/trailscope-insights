@@ -11,6 +11,9 @@ from src.data_collection.osm_extractor import main as run_osm
 from src.data_collection.eurostat_extractor import main as run_eurostat
 from src.data_collection.gisco_extractor import main as run_gisco
 from src.data_collection.population_extractor import main as run_population
+from src.data_integration.regional_integration import (
+    main as run_integration,
+)
 
 
 def main(force: bool = False) -> None:
@@ -31,6 +34,9 @@ def main(force: bool = False) -> None:
         print(f"\nStarting {name} pipeline...")
         pipeline(force=force)
         print(f"{name} pipeline completed successfully.")
+
+    print("\n[5/5] Running Regional Data Integration...")
+    run_integration()
 
     print("\n===================================")
     print("ALL PIPELINES COMPLETED SUCCESSFULLY")
